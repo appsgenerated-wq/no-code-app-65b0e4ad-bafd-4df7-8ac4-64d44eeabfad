@@ -1,0 +1,78 @@
+name: FoodApp
+description: A food ordering and restaurant management application.
+
+entities:
+  User:
+    authenticable: true
+    properties:
+      - name
+      - { name: email, type: email }
+      - { name: role, type: choice, options: { values: [customer, owner, admin], default: customer } }
+    policies:
+      create:
+        - access: admin
+      read:
+        - { access: restricted, allow: User, condition: self }
+        - access: admin
+      update:
+        - { access: restricted, allow: User, condition: self }
+      delete:
+        - access: admin
+      signup:
+        - access: public
+
+  Restaurant:
+    properties:
+      - { name: title, type: string }
+      - { name: description, type: text }
+      - { name: address, type: string }
+      - { name: bannerImage, type: image, options: { sizes: { banner: { width: 1200, height: 400 }, thumbnail: { width: 400, height: 200 } } } }
+    belongsTo:
+      - { name: owner, entity: User }
+    policies:
+      create:
+        - { access: restricted, allow: User }
+      read:
+        - access: public
+      update:
+        - { access: restricted, allow: User, condition: self }
+      delete:
+        - { access: restricted, allow: User, condition: self }
+        - access: admin
+
+  MenuItem:
+    properties:
+      - { name: title, type: string }
+      - { name: description, type: text }
+      - { name: price, type: money, options: { currency: 'USD' } }
+      - { name: photo, type: image, options: { sizes: { thumbnail: { width: 200, height: 200 } } } }
+    belongsTo:
+      - { name: restaurant, entity: Restaurant }
+    policies:
+      create:
+        - { access: restricted, allow: User }
+      read:
+        - access: public
+      update:
+        - { access: restricted, allow: User } # Simplified: In a real app, check for restaurant ownership
+      delete:
+        - { access: restricted, allow: User } # Simplified: In a real app, check for restaurant ownership
+
+  Order:
+    properties:
+      - { name: total, type: money, options: { currency: 'USD' } }
+      - { name: status, type: choice, options: { values: [pending, confirmed, delivered, cancelled], default: pending } }
+      - { name: deliveryAddress, type: text }
+      - { name: itemsSummary, type: text } # A simple summary of ordered items
+    belongsTo:
+      - { name: customer, entity: User }
+      - { name: restaurant, entity: Restaurant }
+    policies:
+      create:
+        - { access: restricted, allow: User }
+      read:
+        - { access: restricted, allow: User, condition: self }
+      update:
+        - { access: restricted, allow: User, condition: self }
+      delete:
+        - access: admin
